@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sistema de Inventario</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        text-align: center;
+        margin: 40px;
+      }
+
+      input {
+        padding: 8px;
+        margin: 5px;
+      }
+
+      button {
+        padding: 8px 12px;
+        margin: 5px;
+        cursor: pointer;
+      }
+
+      table {
+        margin: 20px auto;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border: 1px solid black;
+        padding: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Sistema de Inventario</h2>
+
+    <input type="text" id="nombre" placeholder="Nombre del producto" />
+    <input type="number" id="precio" placeholder="Precio" />
+    <input type="number" id="cantidad" placeholder="Cantidad" />
+    <button onclick="agregarProducto()">Agregar</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaProductos"></tbody>
+    </table>
+
+    <script>
+      let productos = JSON.parse(localStorage.getItem("inventario")) || [];
+
+      function guardarLocal() {
+        localStorage.setItem("inventario", JSON.stringify(productos));
+      }
+
+      function mostrarProductos() {
+        const tabla = document.getElementById("tablaProductos");
+        tabla.innerHTML = "";
+
+        productos.forEach((producto, index) => {
+          tabla.innerHTML += `
+        <tr>
+            <td>${producto.nombre}</td>
+            <td>${producto.precio}</td>
+            <td>${producto.cantidad}</td>
+            <td>
+                <button onclick="editarProducto(${index})">Editar</button>
+                <button onclick="eliminarProducto(${index})">Eliminar</button>
+            </td>
+        </tr>
+        `;
+        });
+      }
+
+      function agregarProducto() {
+        const nombre = document.getElementById("nombre").value;
+        const precio = document.getElementById("precio").value;
+        const cantidad = document.getElementById("cantidad").value;
+
+        if (nombre === "" || precio === "" || cantidad === "") {
+          alert("Complete todos los campos");
+          return;
+        }
+
+        productos.push({ nombre, precio, cantidad });
+        guardarLocal();
+        mostrarProductos();
+
+        document.getElementById("nombre").value = "";
+        document.getElementById("precio").value = "";
+        document.getElementById("cantidad").value = "";
+      }
+
+      function eliminarProducto(index) {
+        productos.splice(index, 1);
+        guardarLocal();
+        mostrarProductos();
+      }
+
+      function editarProducto(index) {
+        const nuevoNombre = prompt("Nuevo nombre:", productos[index].nombre);
+        const nuevoPrecio = prompt("Nuevo precio:", productos[index].precio);
+        const nuevaCantidad = prompt(
+          "Nueva cantidad:",
+          productos[index].cantidad,
+        );
+
+        if (nuevoNombre && nuevoPrecio && nuevaCantidad) {
+          productos[index] = {
+            nombre: nuevoNombre,
+            precio: nuevoPrecio,
+            cantidad: nuevaCantidad,
+          };
+          guardarLocal();
+          mostrarProductos();
+        }
+      }
+
+      mostrarProductos();
+    </script>
+  </body>
+</html>
